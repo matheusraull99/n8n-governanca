@@ -1,0 +1,118 @@
+{
+  "name": "Pedido por mensagem",
+  "active": true,
+  "nodes": [
+    {
+      "id": "Recebe pedido",
+      "name": "Recebe pedido",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "path": "pedido",
+        "httpMethod": "POST"
+      }
+    },
+    {
+      "id": "Interpreta pedido",
+      "name": "Interpreta pedido",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "text": "={{ $json.texto }}"
+      }
+    },
+    {
+      "id": "Modelo",
+      "name": "Modelo",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "model": "modelo-exemplo"
+      }
+    },
+    {
+      "id": "HTTP Request",
+      "name": "HTTP Request",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://erp.exemplo.test/pedidos",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "valor-ficticio-123"
+            }
+          ]
+        }
+      },
+      "retryOnFail": true
+    },
+    {
+      "id": "Code",
+      "name": "Code",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return items;"
+      }
+    }
+  ],
+  "connections": {
+    "Recebe pedido": {
+      "main": [
+        [
+          {
+            "node": "Interpreta pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Interpreta pedido": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Modelo": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Interpreta pedido",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {}
+}
